@@ -1,0 +1,45 @@
+# library(dplyr)
+# library(Seurat)
+# library(patchwork)
+
+# pbmc.data <- Read10X(data.dir = "./filtered_gene_bc_matrices/hg19/")
+# pbmc <- CreateSeuratObject(
+#   counts = pbmc.data,
+#   project = "pbmc3k",
+#   min.cells = 3,
+#   min.features = 200
+# )
+
+pbmc <- readRDS("so100k.rds")
+pbmc[["percent.mt"]] <- PercentageFeatureSet(pbmc, pattern = "^MT-")
+# pbmc <- subset(
+#   pbmc,
+#   subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 5
+# )
+
+pbmc <- NormalizeData(
+  pbmc,
+  normalization.method = "LogNormalize",
+  scale.factor = 10000
+)
+pbmc <- FindVariableFeatures(pbmc, selection.method = "vst", nfeatures = 2000)
+
+# ## VST test
+# x <- Matrix(c(1, 2, 0, 0, 0, 3, 5, 0), ncol = 2, byrow = TRUE, sparse = TRUE)
+# v <- vst_from_matrix(x@Dim, x@i, x@p, x@x)
+# vst_compute_mean_var(v)
+# print(list(expected = Matrix::rowMeans(x), found = vst_mean(v)))
+# print(list(
+#   expected = Seurat:::SparseRowVar2(x, Matrix::rowMeans(x), FALSE),
+#   found = vst_var(v)
+# ))
+# print(list(
+#   expected = Seurat:::SparseRowVarStd(
+#     x,
+#     vst_mean(v),
+#     sqrt(vst_var(v)),
+#     sqrt(ncol(x)),
+#     FALSE
+#   ),
+#   found = vst_compute_var_std(v)
+# ))
