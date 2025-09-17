@@ -81,6 +81,34 @@ fast_dist <- function(x, y, n) {
     .Call('_Seurat_fast_dist', PACKAGE = 'Seurat', x, y, n)
 }
 
+vst_from_matrix <- function(dim, i, p, x) {
+    .Call('_Seurat_vst_from_matrix', PACKAGE = 'Seurat', dim, i, p, x)
+}
+
+vst_p <- function(vst) {
+    .Call('_Seurat_vst_p', PACKAGE = 'Seurat', vst)
+}
+
+vst_x <- function(vst) {
+    .Call('_Seurat_vst_x', PACKAGE = 'Seurat', vst)
+}
+
+vst_compute_mean_var <- function(vst) {
+    invisible(.Call('_Seurat_vst_compute_mean_var', PACKAGE = 'Seurat', vst))
+}
+
+vst_mean <- function(vst) {
+    .Call('_Seurat_vst_mean', PACKAGE = 'Seurat', vst)
+}
+
+vst_var <- function(vst) {
+    .Call('_Seurat_vst_var', PACKAGE = 'Seurat', vst)
+}
+
+vst_compute_var_std <- function(vst) {
+    .Call('_Seurat_vst_compute_var_std', PACKAGE = 'Seurat', vst)
+}
+
 FindWeightsC <- function(cells2, distances, anchor_cells2, integration_matrix_rownames, cell_index, anchor_score, min_dist, sd, display_progress) {
     .Call('_Seurat_FindWeightsC', PACKAGE = 'Seurat', cells2, distances, anchor_cells2, integration_matrix_rownames, cell_index, anchor_score, min_dist, sd, display_progress)
 }

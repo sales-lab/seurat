@@ -539,7 +539,7 @@ VST.IterableMatrix <- function(
 #' @method VST dgCMatrix
 #' @export
 #'
-VST.dgCMatrix <- function(
+VST.dgCMatrix2 <- function(
   data,
   margin = 1L,
   nselect = 2000L,
@@ -574,6 +574,45 @@ VST.dgCMatrix <- function(
     display_progress = verbose
   )
   # Set variable features
+  hvf.info$variable <- FALSE
+  hvf.info$rank <- NA
+  vf <- head(
+    x = order(hvf.info$variance.standardized, decreasing = TRUE),
+    n = nselect
+  )
+  hvf.info$variable[vf] <- TRUE
+  hvf.info$rank[vf] <- seq_along(along.with = vf)
+  return(hvf.info)
+}
+
+VST.dgCMatrix <- function(
+  data,
+  margin = 1L,
+  nselect = 2000L,
+  span = 0.3,
+  clip = NULL,
+  verbose = TRUE,
+  ...
+) {
+  nfeatures <- nrow(x = data)
+  hvf.info <- EmptyDF(n = nfeatures)
+
+  vst <- vst_from_matrix(data@Dim, data@i, data@p, data@x)
+  vst_compute_mean_var(vst)
+  hvf.info$mean <- vst_mean(vst)
+  hvf.info$variance <- vst_var(vst)
+
+  hvf.info$variance.expected <- 0L
+  not.const <- hvf.info$variance > 0
+  fit <- loess(
+    formula = log10(x = variance) ~ log10(x = mean),
+    data = hvf.info[not.const, , drop = TRUE],
+    span = span
+  )
+  hvf.info$variance.expected[not.const] <- 10^fit$fitted
+
+  hvf.info$variance.standardized <- vst_compute_var_std(vst)
+
   hvf.info$variable <- FALSE
   hvf.info$rank <- NA
   vf <- head(
